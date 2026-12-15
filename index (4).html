@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#4f46e5">
+<title>Language Translation Tool</title>
+<style>
+:root{--primary:#4f46e5;--primary2:#6366f1;--ink:#172033;--muted:#667085;--line:#e5e7eb;--soft:#f7f8ff;--good:#16803c;--bad:#b42318}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:24px 14px;background:linear-gradient(135deg,#eef2ff,#fdf2ff);font-family:Arial,Helvetica,sans-serif;color:var(--ink)}
+.container{width:100%;max-width:850px;margin:24px auto;background:#fff;border:1px solid #edf0f7;border-radius:24px;padding:30px;box-shadow:0 18px 55px rgba(31,41,90,.12)}
+.hero{text-align:center;margin-bottom:28px}
+.logo{width:64px;height:64px;border-radius:20px;background:#eef2ff;display:grid;place-items:center;font-size:34px;margin:0 auto 14px}
+h1{font-size:clamp(27px,5vw,38px);margin:0 0 10px;letter-spacing:-1px}
+.subtitle{color:var(--muted);font-size:16px;line-height:1.5;margin:0}
+.language-row{display:grid;grid-template-columns:1fr 54px 1fr;gap:12px;align-items:end;margin-bottom:22px}
+.field-label{display:block;font-weight:700;margin:0 0 9px}
+select,textarea,button{font:inherit}
+select{width:100%;padding:14px 12px;border:1px solid var(--line);border-radius:13px;background:#fff;color:var(--ink);min-height:52px}
+select:focus,textarea:focus{outline:2px solid #c7d2fe;border-color:var(--primary)}
+.swap{height:52px;border:1px solid #e0e7ff;border-radius:14px;background:#f3f4ff;color:var(--primary);font-size:25px;cursor:pointer}
+.panel-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.panel{min-width:0}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px}
+.panel-head label{font-weight:700}
+textarea{width:100%;min-height:190px;padding:16px;border:1px solid var(--line);border-radius:15px;resize:vertical;line-height:1.6;font-size:16px;color:var(--ink)}
+#output{background:var(--soft)}
+.count{color:var(--muted);font-size:13px;text-align:right;margin-top:7px}
+.actions{display:flex;gap:10px;margin-top:20px}
+button{border:0;border-radius:12px;padding:13px 18px;cursor:pointer;font-weight:700;transition:transform .12s,opacity .12s}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.55;cursor:not-allowed}
+.primary{flex:1;background:linear-gradient(135deg,var(--primary),var(--primary2));color:white;font-size:17px}
+.secondary{background:#f1f3f9;color:#344054}
+.small-btn{padding:8px 12px;background:#fff;border:1px solid var(--line);font-size:13px;color:#344054}
+.status{min-height:24px;margin-top:14px;color:var(--muted);font-size:14px;line-height:1.5}
+.status.error{color:var(--bad)}
+.status.success{color:var(--good)}
+.tip{margin-top:16px;padding:13px 15px;border-radius:12px;background:#f8f9ff;color:#59627a;font-size:13px;line-height:1.5}
+.footer{text-align:center;color:#98a2b3;font-size:13px;margin-top:25px}
+@media(max-width:650px){
+ body{padding:8px}
+ .container{margin:8px auto;padding:20px 16px;border-radius:20px}
+ .language-row{grid-template-columns:1fr 46px 1fr;gap:7px}
+ select{padding:12px 7px;font-size:14px}
+ .swap{height:48px}
+ .panel-grid{grid-template-columns:1fr}
+ textarea{min-height:135px}
+ .actions{flex-wrap:wrap}
+ .primary{min-width:100%}
+}
+</style>
+</head>
+<body>
+<main class="container">
+  <header class="hero">
+    <div class="logo" aria-hidden="true">🌐</div>
+    <h1>Language Translation Tool</h1>
+    <p class="subtitle">Translate words, sentences and messages between languages.</p>
+  </header>
+
+  <section class="language-row" aria-label="Choose languages">
+    <div>
+      <label class="field-label" for="sourceLanguage">From</label>
+      <select id="sourceLanguage">
+        <option value="auto">Detect language</option>
+      </select>
+    </div>
+    <button class="swap" id="swap" type="button" title="Swap languages" aria-label="Swap languages">⇄</button>
+    <div>
+      <label class="field-label" for="targetLanguage">To</label>
+      <select id="targetLanguage"></select>
+    </div>
+  </section>
+
+  <section class="panel-grid">
+    <div class="panel">
+      <div class="panel-head"><label for="inputText">Enter text</label></div>
+      <textarea id="inputText" maxlength="5000" placeholder="Type or paste your text here..."></textarea>
+      <div class="count" id="inputCount">0 / 5000 characters</div>
+    </div>
+    <div class="panel">
+      <div class="panel-head">
+        <label for="output">Translated text</label>
+        <button class="small-btn" id="copy" type="button">Copy</button>
+      </div>
+      <textarea id="output" placeholder="Your translation will appear here..." readonly></textarea>
+      <div class="count" id="outputCount">0 characters</div>
+    </div>
+  </section>
+
+  <div class="actions">
+    <button class="primary" id="translate" type="button">Translate</button>
+    <button class="secondary" id="clear" type="button">Clear</button>
+  </div>
+  <div class="status" id="status" role="status" aria-live="polite"></div>
+  <div class="tip">Internet connection is required. This demo uses a public Google translation endpoint. It does not require an API key, but the endpoint is unofficial and may be rate-limited or unavailable. Translation quality can vary by language and context.</div>
+  <footer class="footer">CodeAlpha Internship · Project 1: Language Translation Tool</footer>
+</main>
+
+<script>
+const languages = [
+["af","Afrikaans"],["sq","Albanian"],["am","Amharic"],["ar","Arabic"],["hy","Armenian"],["az","Azerbaijani"],["eu","Basque"],["be","Belarusian"],["bn","Bengali"],["bs","Bosnian"],["bg","Bulgarian"],["my","Burmese"],["ca","Catalan"],["zh-CN","Chinese (Simplified)"],["zh-TW","Chinese (Traditional)"],["hr","Croatian"],["cs","Czech"],["da","Danish"],["nl","Dutch"],["en","English"],["et","Estonian"],["fi","Finnish"],["fr","French"],["gl","Galician"],["ka","Georgian"],["de","German"],["el","Greek"],["gu","Gujarati"],["ht","Haitian Creole"],["ha","Hausa"],["he","Hebrew"],["hi","Hindi"],["hu","Hungarian"],["is","Icelandic"],["ig","Igbo"],["id","Indonesian"],["ga","Irish"],["it","Italian"],["ja","Japanese"],["jv","Javanese"],["kn","Kannada"],["kk","Kazakh"],["km","Khmer"],["ko","Korean"],["lo","Lao"],["la","Latin"],["lv","Latvian"],["lt","Lithuanian"],["mk","Macedonian"],["mg","Malagasy"],["ms","Malay"],["ml","Malayalam"],["mt","Maltese"],["mi","Maori"],["mr","Marathi"],["mn","Mongolian"],["ne","Nepali"],["no","Norwegian"],["ps","Pashto"],["fa","Persian"],["pl","Polish"],["pt","Portuguese"],["pa","Punjabi"],["ro","Romanian"],["ru","Russian"],["sr","Serbian"],["si","Sinhala"],["sk","Slovak"],["sl","Slovenian"],["so","Somali"],["es","Spanish"],["sw","Swahili"],["sv","Swedish"],["tl","Tagalog"],["tg","Tajik"],["ta","Tamil"],["te","Telugu"],["th","Thai"],["tr","Turkish"],["uk","Ukrainian"],["ur","Urdu"],["uz","Uzbek"],["vi","Vietnamese"],["cy","Welsh"],["yo","Yoruba"],["zu","Zulu"]
+];
+
+const source = document.getElementById("sourceLanguage");
+const target = document.getElementById("targetLanguage");
+const input = document.getElementById("inputText");
+const output = document.getElementById("output");
+const translateButton = document.getElementById("translate");
+const statusBox = document.getElementById("status");
+
+function addOptions() {
+  for (const [code, name] of languages) {
+    source.add(new Option(name, code));
+    target.add(new Option(name, code));
+  }
+  source.value = "auto";
+  target.value = "ta";
+}
+addOptions();
+
+function setStatus(message, type="") {
+  statusBox.textContent = message;
+  statusBox.className = "status" + (type ? " " + type : "");
+}
+function updateCounts() {
+  document.getElementById("inputCount").textContent = input.value.length + " / 5000 characters";
+  document.getElementById("outputCount").textContent = output.value.length + " characters";
+}
+input.addEventListener("input", updateCounts);
+
+document.getElementById("swap").addEventListener("click", () => {
+  if (source.value === "auto") {
+    setStatus("Choose a source language before swapping.", "error");
+    return;
+  }
+  const oldLanguage = source.value;
+  source.value = target.value;
+  target.value = oldLanguage;
+  const oldText = input.value;
+  input.value = output.value;
+  output.value = oldText;
+  updateCounts();
+  setStatus("");
+});
+
+document.getElementById("clear").addEventListener("click", () => {
+  input.value = "";
+  output.value = "";
+  updateCounts();
+  setStatus("");
+  input.focus();
+});
+
+document.getElementById("copy").addEventListener("click", async () => {
+  if (!output.value) {
+    setStatus("There is no translation to copy yet.", "error");
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(output.value);
+    setStatus("Translation copied to clipboard.", "success");
+  } catch {
+    output.focus();
+    output.select();
+    const copied = document.execCommand("copy");
+    setStatus(copied ? "Translation copied." : "Copy is unavailable. Please select and copy the text.", copied ? "success" : "error");
+  }
+});
+
+async function translateText() {
+  const text = input.value.trim();
+  if (!text) {
+    setStatus("Please enter some text to translate.", "error");
+    input.focus();
+    return;
+  }
+  if (target.value === "auto" || (source.value !== "auto" && source.value === target.value)) {
+    setStatus("Please choose two different languages.", "error");
+    return;
+  }
+
+  translateButton.disabled = true;
+  translateButton.textContent = "Translating...";
+  output.value = "";
+  updateCounts();
+  setStatus("Translating. Please wait...");
+
+  try {
+    // Split long text into manageable chunks without splitting words.
+    const chunks = [];
+    const maxChunk = 900;
+    let remaining = text;
+    while (remaining.length > maxChunk) {
+      let cut = remaining.lastIndexOf(" ", maxChunk);
+      if (cut < maxChunk * 0.5) cut = maxChunk;
+      chunks.push(remaining.slice(0, cut));
+      remaining = remaining.slice(cut).trimStart();
+    }
+    if (remaining) chunks.push(remaining);
+
+    const translatedParts = [];
+    for (let i = 0; i < chunks.length; i++) {
+      const params = new URLSearchParams({
+        client: "gtx",
+        sl: source.value,
+        tl: target.value,
+        dt: "t",
+        q: chunks[i]
+      });
+      const url = "https://translate.googleapis.com/translate_a/single?" + params.toString();
+      const response = await fetch(url);
+      if (!response.ok) throw new Error("The translation service is unavailable (HTTP " + response.status + "). Please try again later.");
+      const data = await response.json();
+      if (!Array.isArray(data) || !Array.isArray(data[0])) {
+        throw new Error("The translation service returned an unexpected response.");
+      }
+      const part = data[0]
+        .filter(item => Array.isArray(item) && typeof item[0] === "string")
+        .map(item => item[0])
+        .join("");
+      if (!part.trim()) throw new Error("No translation was returned. Try changing the language or text.");
+      translatedParts.push(part);
+      setStatus(chunks.length > 1 ? "Translating part " + (i + 1) + " of " + chunks.length + "..." : "Finishing translation...");
+    }
+    output.value = translatedParts.join(" ");
+    updateCounts();
+    setStatus("Translation completed.", "success");
+  } catch (error) {
+    output.value = "";
+    updateCounts();
+    setStatus("Translation failed: " + error.message, "error");
+  } finally {
+    translateButton.disabled = false;
+    translateButton.textContent = "Translate";
+  }
+}
+translateButton.addEventListener("click", translateText);
+
+input.addEventListener("keydown", event => {
+  if ((event.ctrlKey || event.metaKey) && event.key === "Enter") translateText();
+});
+updateCounts();
+</script>
+</body>
+</html>
